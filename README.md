@@ -14,6 +14,10 @@
 
 ## 快速开始（Windows PowerShell）
 
+最省事的方式：**双击 `启动.bat`**。它会建虚拟环境、装依赖、设好变量、起服务并自动打开浏览器。
+
+手动版（Python 3.12 以上，本项目在 **3.14.7** 上实测通过）：
+
 ```powershell
 cd demo
 python -m venv .venv
@@ -62,6 +66,7 @@ DEEPSEEK_MODEL=deepseek-flash
 | POST | `/api/v1/chat` | 设备问答 | 限流 |
 | POST | `/api/v1/agent` | 工具调用 Agent | 限流 |
 | GET | `/api/v1/devices/{id}/commands` | 拉取待执行指令 | 设备密钥 |
+| GET | `/api/v1/telemetry/history` | 最近 N 条遥测，给看板画曲线 | 无（运营视图） |
 | GET | `/api/v1/audit` | 最近审计日志 | 演示环境开放 |
 | GET | `/docs` | OpenAPI 文档 | 无 |
 
@@ -74,6 +79,17 @@ curl -X POST http://127.0.0.1:8000/api/v1/telemetry \
   -H "X-Device-Key: dev-secret-001" \
   -d '{"temp":35.2,"hum":61,"rssi":-58,"fw":"1.0.0"}'
 ```
+
+## 看板
+
+打开 <http://127.0.0.1:8000/> 后从上到下是四块：
+
+1. **实时曲线**：最近 60 条遥测。蓝实线=温度，青虚线=湿度，红虚线=温度阈值，红圈=超阈值告警点。每 5 秒自动拉一次 `history`，不用手动刷新。
+2. **模拟设备上报**：填温度和湿度点「上报」，可以直接看到曲线末尾长出新点、超过 30℃ 时多一个红圈。
+3. **问设备助手**：走 `/api/v1/chat`，mock 模式返回固定文案，接真 Key 后是模型回答。
+4. **接口速查**：把常用 curl 都列在页面上，方便演示时直接复制。
+
+> **看不到新卡片？** 浏览器缓存了旧页面。用 <http://127.0.0.1:8000/?v=4>（`?v=` 后面随便改一个数字）或者 `Ctrl+Shift+R` 强制刷新。
 
 ## 测试
 
@@ -121,9 +137,10 @@ python simulator\device_sim.py --transport mqtt --interval 3
 
 ```text
 demo/
+├─ 启动.bat                一键启动（建 venv、起服务、开浏览器）
 ├─ backend/app/          FastAPI、LLM、策略、MQTT、Agent、SQLite
 ├─ backend/tests/        pytest 用例
-├─ backend/static/       极简看板
+├─ backend/static/       极简看板（含 SVG 实时曲线）
 ├─ firmware/esp32_s3_aiot/ Arduino 固件
 ├─ simulator/            无硬件模拟器
 ├─ docker/               Mosquitto 演示配置
