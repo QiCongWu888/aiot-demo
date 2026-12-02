@@ -1,0 +1,12 @@
+# local demo state
+.env
+.venv/
+deps/
+tmp/
+.pip-cache/
+__pycache__/
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+*.pyc

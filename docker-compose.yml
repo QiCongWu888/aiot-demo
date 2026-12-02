@@ -1,0 +1,31 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: aiot-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./docker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: aiot-api
+    env_file:
+      - .env
+    environment:
+      MQTT_ENABLED: "true"
+      MQTT_HOST: mosquitto
+      DB_PATH: /data/app.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - demo-data:/data
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+
+volumes:
+  demo-data:

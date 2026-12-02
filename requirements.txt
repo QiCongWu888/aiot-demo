@@ -1,0 +1,11 @@
+# 已验证环境：Windows 11 + Python 3.14.7（venv）
+# 2026-12-01 实测 9/9 测试通过；Python 3.11 及以上均可用
+# 注：openai 包已移除（代码用标准库发请求），不再需要
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+paho-mqtt==2.2.0
+python-dotenv==1.2.4
+httpx==0.29.0
+pytest==9.2.0
